@@ -10,14 +10,7 @@
     <form action="" method="post">
         {% csrf_token %}
         <p>{{error}}</p>
-        <p>
-            <label for ="">Username: </label>
-            <input type ="text" name="username" id="">
-        </p>
-         <p>
-            <label for ="">Password: </label>
-            <input type ="password" name="password" id="">
-        </p>
+        {{form.as_p}}
         <p>
             <input type="submit" value="login">
         </p>

@@ -1,5 +1,5 @@
 from django.shortcuts import render,redirect
-from .forms import SignupForm
+from .forms import SignupForm,LoginForm
 from .models import User
 from django.http import HttpResponse
 from django.core.mail import send_mail
@@ -27,21 +27,31 @@ def dashboard(request):
     user = User.objects.get(id = user_id)
     print(user)
     return HttpResponse(f'Welcome, {user.username} to user dashboard')
+
 def login_view(request):
     if request.method == 'POST':
-        print(request.POST.get('username') ,'username')
-        print(request.POST.get('password') ,'password')
-        username = request.POST.get('username') 
-        password = request.POST.get('password')
-        print(User.objects.get(username=username),'user')
-        user = User.objects.get(username=username)
-        print(user.is_valid_password(password))
-        if user.is_valid_password(password):
-            request.session['user_id'] = user.id
-            return redirect(dashboard)
-        else:
-            return (request, 'login.html',{'error':'Invalid credentials'})
-    return render(request, 'login.html')   
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            cleaned_username = form.cleaned_data['username']
+            cleaned_password = form.cleaned_data['password']
+            try:
+                user = User.objects.get(username=cleaned_username)
+                if user.is_valid_password(cleaned_password):
+                    request.session['user_id'] = user.id
+                    return redirect('dashboard')
+                else:
+                    return render(request, 'login.html', {
+                        'form': form,
+                        'error': 'Invalid password'
+                    })
+            except User.DoesNotExist:
+                return render(request, 'login.html', {
+                    'form': form,
+                    'error': 'Username does not exist'
+                })
+    else:
+        form = LoginForm()
+    return render(request, 'login.html', {'form': form})
 
 def logout_view(request):
     request.session.flush()
