@@ -1,0 +1,58 @@
+from django.shortcuts import render,redirect
+from .forms import SignupForm
+from .models import User
+from django.http import HttpResponse
+from django.core.mail import send_mail
+from django.conf import settings
+
+# Create your views here.
+
+def register(request):
+    if request.method=='POST':
+        form = SignupForm(request.POST)
+        print(form)
+        if form.is_valid():
+            username = form.cleaned_data['username']
+            password = form.cleaned_data['password']
+            print(username,password)
+            user = User(username=username)
+            user.set_password(password)
+            user.save()
+    form = SignupForm()
+    return render(request,'register.html',{'form':form})       
+def dashboard(request):
+    user_id = request.session.get('user_id')
+    if not user_id: 
+        return redirect(login_view)
+    user = User.objects.get(id = user_id)
+    print(user)
+    return HttpResponse(f'Welcome, {user.username} to user dashboard')
+def login_view(request):
+    if request.method == 'POST':
+        print(request.POST.get('username') ,'username')
+        print(request.POST.get('password') ,'password')
+        username = request.POST.get('username') 
+        password = request.POST.get('password')
+        print(User.objects.get(username=username),'user')
+        user = User.objects.get(username=username)
+        print(user.is_valid_password(password))
+        if user.is_valid_password(password):
+            request.session['user_id'] = user.id
+            return redirect(dashboard)
+        else:
+            return (request, 'login.html',{'error':'Invalid credentials'})
+    return render(request, 'login.html')   
+
+def logout_view(request):
+    request.session.flush()
+    return redirect(login_view)
+
+def greet(request): 
+    send_mail(
+        subject='Welcome message',
+        message='Welcome to our django app',
+        from_email=settings.DEFAULT_FROM_MAIL,
+        recipient_list=['midhunadaspattayil@gmail.com'],
+        fail_silently=False
+    )
+    return HttpResponse('Email sent succesfully')
