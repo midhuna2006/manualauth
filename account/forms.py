@@ -2,9 +2,31 @@ from django import forms
 from .models import *
 
 class SignupForm(forms.ModelForm):
+
+    username = forms.CharField(
+        required=True,
+        min_length=4,
+        max_length=35,
+        error_messages={
+            'required': 'Username is required',
+            'min_length': 'Username must contain at least 4 characters',
+            'max_length': 'Username cannot exceed 35 characters'
+        }
+    )
+
+    password = forms.CharField(
+        required=True,
+        min_length=4,
+        widget=forms.PasswordInput,
+        error_messages={
+            'required': 'Password is required',
+            'min_length': 'Password must contain at least 4 characters'
+        }
+    )
+
     class Meta:
         model = User
-        fields = '__all__'
+        fields = ['username', 'password']
 
 class LoginForm(forms.Form):
     username = forms.CharField(

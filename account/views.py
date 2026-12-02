@@ -8,18 +8,18 @@ from django.conf import settings
 # Create your views here.
 
 def register(request):
-    if request.method=='POST':
+    if request.method == 'POST':
         form = SignupForm(request.POST)
-        print(form)
         if form.is_valid():
-            username = form.cleaned_data['username']
-            password = form.cleaned_data['password']
-            print(username,password)
-            user = User(username=username)
-            user.set_password(password)
+            cleaned_username = form.cleaned_data['username']
+            cleaned_password = form.cleaned_data['password']
+            user = User(username=cleaned_username)
+            user.set_password(cleaned_password)
             user.save()
-    form = SignupForm()
-    return render(request,'register.html',{'form':form})       
+            return redirect('login_view')
+    else:
+        form = SignupForm()
+    return render(request, 'register.html', {'form': form})     
 def dashboard(request):
     user_id = request.session.get('user_id')
     if not user_id: 
